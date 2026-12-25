@@ -22,8 +22,5 @@
     "directory": "./dist",
     "html_handling": "auto-trailing-slash",
     "not_found_handling": "none"
-  },
-  "routes": [
-    { "pattern": "assets-management.yasunobu.dev", "custom_domain": true }
-  ]
+  }
 }
