@@ -48,7 +48,7 @@ jobs:
           retention-days: 7
       - name: Preserve the verified assets
         run: |
-          tar --create --file website-candidate.tar --directory website dist
+          tar --create --file website-candidate.tar --directory website dist wrangler.jsonc
           sha256sum website-candidate.tar > website-candidate.sha256
       - id: upload
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
@@ -64,60 +64,14 @@ jobs:
     name: Publish the verified website
     needs: verify
     if: github.ref == 'refs/heads/main'
-    runs-on: ubuntu-26.04
-    timeout-minutes: 10
-    environment:
-      name: website-production
-      url: https://assets-management.yasunobu.dev
     permissions:
+      actions: read # SAFETY: The shared job checks the site's deployment rules and approval history.
       contents: read
-    steps:
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-        with:
-          persist-credentials: false
-          sparse-checkout-cone-mode: false
-          sparse-checkout: |
-            mise.toml
-            website/mise.toml
-            website/package.json
-            website/pnpm-lock.yaml
-            website/pnpm-workspace.yaml
-            website/wrangler.jsonc
-      - uses: jdx/mise-action@138657d3802327733c2c415677eb495ff96a46ca # v5.6.0
-        with:
-          version: "2026.12.6"
-          working_directory: website
-          install_args: node aqua:pnpm/pnpm
-      - name: Install the pinned provider tool
-        working-directory: website
-        run: mise x node aqua:pnpm/pnpm -- pnpm install --frozen-lockfile --ignore-scripts
-      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
-        with:
-          artifact-ids: ${{ needs.verify.outputs.artifact }}
-          path: candidate
-          digest-mismatch: error
-      - name: Check and unpack the preserved candidate
-        run: |
-          cd candidate
-          sha256sum --check website-candidate.sha256
-          tar --extract --file website-candidate.tar --directory ../website
-      - id: doppler
-        uses: dopplerhq/secrets-fetch-action@b2b4eeeab4991d60546bcba16f46a189eda9e764 # v2.0.1
-        with:
-          auth-method: token
-          doppler-token: ${{ secrets.DOPPLER_TOKEN }}
-          doppler-project: assets-management
-          doppler-config: ci_website
-          inject-env-vars: "false"
-      - name: Deploy the preserved assets
-        working-directory: website
-        env:
-          CLOUDFLARE_ACCOUNT_ID: ${{ steps.doppler.outputs.CLOUDFLARE_ACCOUNT_ID }}
-          CLOUDFLARE_API_TOKEN: ${{ steps.doppler.outputs.CLOUDFLARE_API_TOKEN }}
-        run: |
-          test -n "$CLOUDFLARE_ACCOUNT_ID"
-          test -n "$CLOUDFLARE_API_TOKEN"
-          mise x node aqua:pnpm/pnpm -- pnpm exec wrangler deploy
+    uses: 34dipity/worker-sites/.github/workflows/publish-static-site.yml@9cabefbafd7d9f3827e9112bc4eb12f9714c45a2
+    with:
+      artifact: ${{ needs.verify.outputs.artifact }}
+    secrets:
+      DOPPLER_TOKEN: ${{ secrets.DOPPLER_TOKEN }}
 
   acceptance:
     name: Check the public website
