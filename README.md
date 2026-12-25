@@ -5,7 +5,7 @@ An iPhone app for repairs, renewals, and property records stored on the device.
 ## Installation
 
 ```sh
-git clone https://github.com/P4suta/assets-management.git
+git clone https://github.com/34dipity/assets-management.git
 cd assets-management
 mise install
 mise x -- just generate
