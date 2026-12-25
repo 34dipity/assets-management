@@ -26,3 +26,22 @@ Keep route changes out of Wrangler.
 After deployment, check the public pages with `SUPPORT_ORIGIN=https://assets-management.yasunobu.dev mise x -- just website-ui-test`.
 The maintained HTML and styles live in `public/`.
 The generated deployment assets live in `dist/`.
+
+## Check the deployment and recover a version
+
+Before merging a website change, open **Workers & Pages** in Cloudflare.
+Select `assets-management-support` and open **Deployments**.
+Record the version ID serving the working site and confirm it receives all traffic.
+If two versions serve traffic, pause the deployment and review the split.
+In [worker-sites](https://github.com/34dipity/worker-sites/blob/main/docs/import-existing-settings.md), run `mise x -- just plan worker-site-assets-management` and require an empty plan.
+
+If publication stops or the public checks fail, compare the active version with the recorded ID.
+If the working version still serves all traffic, investigate the failure before retrying.
+If the failed release is active, request approval to [roll back](https://developers.cloudflare.com/workers/versions-and-deployments/rollbacks/).
+Stop if another deployment has superseded the failed release.
+After approval, select **Rollback** from the recorded version's menu and confirm the version ID.
+Leave the Custom Domain and the workflow unchanged.
+
+Confirm the recorded version receives 100% of traffic.
+Run the public browser checks again and confirm the domain plan remains empty.
+If the checks fail, pause further deployments and investigate the active version and domain binding.
