@@ -5,7 +5,7 @@
 	"scripts": {
 		"build": "vite build",
 		"dev": "vite preview --host 127.0.0.1 --port 4318 --strictPort",
-		"check": "tsc --noEmit",
+		"check": "tsc --noEmit && node --test tests/*.test.ts",
 		"test": "pnpm build && playwright test"
 	},
 	"devDependencies": {
