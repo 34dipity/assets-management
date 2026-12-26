@@ -30,6 +30,16 @@ private let nativeRules = [
                rejected: "UIApplication.shared.open(url)", accepted: "openURL(url)")
 ]
 
+@Test
+func hostedAppTestsUseTheRunnerArchitecture() throws {
+    let root = URL(fileURLWithPath: #filePath).deletingLastPathComponent().deletingLastPathComponent().deletingLastPathComponent()
+    let project = try String(contentsOf: root.appendingPathComponent("project.yml"), encoding: .utf8)
+    let workflow = try String(contentsOf: root.appendingPathComponent(".github/workflows/check.yml"), encoding: .utf8)
+    let destination = try #require(workflow.split(separator: "\n").first { $0.contains("SIMULATOR_DESTINATION:") })
+    #expect(destination.split(separator: ",").contains("arch=arm64"))
+    #expect(!project.contains("knownRegions:"))
+}
+
 @Test func nativeDesignRulesRejectViolationsAndAcceptSystemComponents() throws {
     for rule in nativeRules {
         let expression = try NSRegularExpression(pattern: rule.pattern)

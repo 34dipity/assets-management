@@ -4,7 +4,6 @@ options:
   deploymentTarget:
     iOS: "26.0"
   developmentLanguage: ja
-  knownRegions: [ja, en, Base]
 packages:
   PropertyRecordsCore:
     path: .
