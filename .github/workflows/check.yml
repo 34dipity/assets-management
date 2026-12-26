@@ -26,7 +26,7 @@ jobs:
       - id: host-tests
         run: mise x -- just app-test
         env:
-          SIMULATOR_DESTINATION: platform=iOS Simulator,name=iPhone 17 Pro,OS=latest
+          SIMULATOR_DESTINATION: platform=iOS Simulator,arch=arm64,name=iPhone 17 Pro,OS=latest
       - name: Preserve failed native test results
         if: ${{ failure() && steps.host-tests.outcome == 'failure' }}
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
